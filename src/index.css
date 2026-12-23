@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #FBF8F3;
+  --color-paper-alt: #F3EDE2;
+  --color-ink: #191716;
+  --color-ink-muted: #55504A;
+  --color-ink-faint: #D8D0C3;
+  --color-comic-red: #D63342;
+  --color-comic-red-hover: #B82533;
+  --color-comic-red-soft: #FCECEE;
+  --color-comic-blue: #2155CD;
+  --color-comic-blue-soft: #EAF0FC;
+
+  --font-comic: "Patrick Hand SC", "Patrick Hand", cursive;
+  --font-editorial: "Newsreader", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-bubble: "Patrick Hand", cursive;
+
+  --shadow-comic-sm: 2px 2px 0px #191716;
+  --shadow-comic: 3px 3px 0px #191716;
+  --shadow-comic-lg: 5px 5px 0px #191716;
+  --shadow-comic-red: 3px 3px 0px #D63342;
+  --shadow-comic-blue: 3px 3px 0px #2155CD;
+}
+
+:root {
+  --bg-paper: #FBF8F3;
+  --bg-paper-alt: #F3EDE2;
+  --bg-pure: #FFFFFF;
+  --ink-black: #191716;
+  --ink-muted: #55504A;
+  --ink-faint: #D8D0C3;
+  --accent-red: #D63342;
+  --accent-red-hover: #B82533;
+  --accent-red-soft: #FCECEE;
+  --accent-blue: #2155CD;
+  --accent-blue-soft: #EAF0FC;
+  --font-comic: "Patrick Hand SC", "Patrick Hand", cursive;
+  --font-editorial: "Newsreader", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-bubble: "Patrick Hand", cursive;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-paper);
+  color: var(--ink-black);
+}
+
+body {
+  background-color: var(--bg-paper);
+  color: var(--ink-black);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  /* Archival Sunday broadsheet paper grain (flat print fiber stipple, zero blur) */
+  background-image:
+    radial-gradient(rgba(25, 23, 22, 0.028) 0.75px, transparent 0.75px),
+    radial-gradient(rgba(120, 96, 68, 0.024) 0.6px, transparent 0.6px);
+  background-size: 18px 18px, 11px 11px;
+  background-position: 0 0, 5px 6px;
+}
+
+/* Classic Sunday broadsheet double-hairline section rule */
+.broadsheet-rule {
+  border-top: 1.5px solid var(--ink-black);
+  border-bottom: 1px solid rgba(25, 23, 22, 0.28);
+  height: 5px;
+}
+
+/* Editorial drop cap for opening Sunday notes */
+.editorial-dropcap::first-letter {
+  font-family: var(--font-editorial);
+  font-size: 2.95rem;
+  font-weight: 700;
+  line-height: 0.84;
+  float: left;
+  margin-right: 0.5rem;
+  margin-top: 0.16rem;
+  color: var(--accent-red);
+}
+
+/* Halftone comic background utilities */
+.bg-halftone-blue {
+  background-image: radial-gradient(#2155CD 1.05px, transparent 1.05px);
+  background-size: 10px 10px;
+}
+
+.bg-halftone-red {
+  background-image: radial-gradient(#D63342 1.05px, transparent 1.05px);
+  background-size: 10px 10px;
+}
+
+.bg-halftone-ink {
+  background-image: radial-gradient(#191716 0.8px, transparent 0.8px);
+  background-size: 8px 8px;
+}
+
+/* Subtle 2-frame hand-drawn ink boil animation on hover */
+@keyframes inkWiggle {
+  0% {
+    transform: rotate(-0.7deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(0.75deg) translateY(-1px);
+  }
+  100% {
+    transform: rotate(-0.7deg) translateY(0px);
+  }
+}
+
+.hover-ink-wiggle:hover {
+  animation: inkWiggle 0.36s steps(2, end) infinite;
+}
+
+/* Gentle coffee steam rise */
+@keyframes steamRise {
+  0% {
+    transform: translateY(3px);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-7px);
+    opacity: 0.25;
+  }
+}
+
+.animate-steam-1 {
+  animation: steamRise 2s ease-in-out infinite;
+}
+
+.animate-steam-2 {
+  animation: steamRise 2.3s ease-in-out 0.4s infinite;
+}
+
+.animate-steam-3 {
+  animation: steamRise 1.8s ease-in-out 0.8s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hover-ink-wiggle:hover,
+  .animate-steam-1,
+  .animate-steam-2,
+  .animate-steam-3 {
+    animation: none;
+  }
+}
+
+/* Focus visibility for crisp editorial accessibility */
+:focus-visible {
+  outline: 2.5px solid #2155CD;
+  outline-offset: 2px;
+}

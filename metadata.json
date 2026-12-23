@@ -1,0 +1,6 @@
+{
+  "name": "The UG Backpage",
+  "description": "An editorial newspaper-comic career guide for undergraduate students featuring a scroll-driven life journey, real-world project blueprints, curated internships, semester roadmaps, and 1:1 mentorship.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
