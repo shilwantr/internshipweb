@@ -113,16 +113,16 @@ function run() {
     priority: '0.8',
   }));
 
+  const allEntries = [...corePages, ...articleEntries, ...blind75Entries];
+
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap-pages.xml'), buildUrlSet(corePages));
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap-articles.xml'), buildUrlSet(articleEntries));
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap-blind75.xml'), buildUrlSet(blind75Entries));
-  fs.writeFileSync(
-    path.join(DIST_DIR, 'sitemap.xml'),
-    buildSitemapIndex(['sitemap-pages.xml', 'sitemap-articles.xml', 'sitemap-blind75.xml'])
-  );
+  // Write a single flat urlset at /sitemap.xml containing ALL URLs directly
+  // so Google Search Console shows the full discovered page count immediately.
+  fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), buildUrlSet(allEntries));
 
-  const total = corePages.length + articleEntries.length + blind75Entries.length;
-  console.log(`Sitemaps generated in dist/: ${total} total URLs across 3 child sitemaps.`);
+  console.log(`Sitemaps generated in dist/: ${allEntries.length} total URLs in sitemap.xml (plus 3 child sitemaps).`);
 }
 
 run();
