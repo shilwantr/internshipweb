@@ -130,9 +130,9 @@ export function NewspaperHeader({
             })}
           </nav>
 
-          {/* Zone 3: Cashfree seat button (when signed in) + Profile/Auth CTA */}
+          {/* Zone 3: Cashfree seat button + Profile/Auth CTA */}
           <div className="flex items-center gap-2 shrink-0">
-            {profile && <CashfreeSeatButton compact />}
+            <CashfreeSeatButton compact />
 
             <ComicButton
               variant={profile ? 'secondary' : 'primary'}

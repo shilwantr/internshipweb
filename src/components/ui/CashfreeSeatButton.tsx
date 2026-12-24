@@ -17,12 +17,16 @@ export function CashfreeSeatButton({ compact = false, className = '' }: Cashfree
   const { profile, setProfileDirect } = useAuth();
   const [recording, setRecording] = useState(false);
 
-  if (!profile) return null;
-
-  const isCompleted = profile.seatStatus === 'completed';
+  const isCompleted = profile?.seatStatus === 'completed';
 
   const handleClick = async (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (isCompleted) return;
+
+    // If signed out, open the Cashfree payment form directly
+    if (!profile) {
+      return;
+    }
+
     e.preventDefault();
     setRecording(true);
     try {

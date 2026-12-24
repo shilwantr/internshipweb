@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Check, Clock, Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import type { AppPage } from '../types';
-import { useAuth } from '../context/AuthContext';
 import { CashfreeSeatButton } from '../components/ui/CashfreeSeatButton';
 import { ComicButton } from '../components/ui/ComicButton';
 
@@ -101,8 +100,6 @@ function PolicyShell({
 }
 
 export function PricingPage({ onNavigate }: PolicyPageProps) {
-  const { profile, openAuthModal } = useAuth();
-
   return (
     <PolicyShell
       eyebrow="Products & Services · All prices in INR (₹)"
@@ -150,20 +147,9 @@ export function PricingPage({ onNavigate }: PolicyPageProps) {
             </div>
 
             <div className="pt-2">
-              {profile ? (
-                <div className="flex justify-center">
-                  <CashfreeSeatButton />
-                </div>
-              ) : (
-                <ComicButton
-                  variant="primary"
-                  size="sm"
-                  className="w-full justify-center"
-                  onClick={() => openAuthModal('register')}
-                >
-                  Sign In to Reserve
-                </ComicButton>
-              )}
+              <div className="flex justify-center">
+                <CashfreeSeatButton />
+              </div>
             </div>
           </div>
         ))}
