@@ -169,7 +169,16 @@ export const ProblemWorkspace: React.FC<ProblemWorkspaceProps> = ({
           mode,
         }),
       });
-      const data = (await res.json()) as JudgeResponse;
+      const rawText = await res.text();
+      let data: JudgeResponse;
+      try {
+        data = JSON.parse(rawText) as JudgeResponse;
+      } catch {
+        setJudgeError(
+          `Execution server returned non-JSON response (HTTP ${res.status}): ${rawText.slice(0, 140)}`
+        );
+        return;
+      }
       if (!res.ok) {
         setJudgeError(data.error || `Request failed with HTTP ${res.status}`);
         return;
