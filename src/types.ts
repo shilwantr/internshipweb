@@ -1,4 +1,14 @@
-export type AppPage = 'home' | 'guidance' | 'projects' | 'internships' | 'mentors' | 'studio';
+export type AppPage =
+  | 'home'
+  | 'guidance'
+  | 'projects'
+  | 'internships'
+  | 'mentors'
+  | 'studio'
+  | 'pricing'
+  | 'contact'
+  | 'terms'
+  | 'refunds';
 
 export type AcademicYear = '1st Year' | '2nd Year' | '3rd Year' | '4th Year';
 

@@ -165,26 +165,26 @@ export function NewspaperFooter({
           </div>
 
           <div>
-            <h3 className="font-comic text-lg tracking-wider text-ink mb-3">COMMUNITY</h3>
+            <h3 className="font-comic text-lg tracking-wider text-ink mb-3">POLICIES & PRICING</h3>
             <ul className="space-y-2 text-sm font-sans text-ink-muted">
               <li>
-                <button type="button" onClick={() => onNavigate('mentors')} className="hover:text-ink cursor-pointer">
-                  Meet Senior Mentors
+                <button type="button" onClick={() => onNavigate('pricing')} className="hover:text-ink cursor-pointer">
+                  Programs & Pricing (INR)
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => onNavigate('projects')} className="hover:text-ink cursor-pointer">
-                  Weekend Build Squads
+                <button type="button" onClick={() => onNavigate('contact')} className="hover:text-ink cursor-pointer">
+                  Contact Us
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => onNavigate('studio')} className="hover:text-ink cursor-pointer">
-                  Comic Thought Lab
+                <button type="button" onClick={() => onNavigate('terms')} className="hover:text-ink cursor-pointer">
+                  Terms & Conditions
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => onNavigate('guidance')} className="hover:text-ink cursor-pointer">
-                  Sunday Check-In Log
+                <button type="button" onClick={() => onNavigate('refunds')} className="hover:text-ink cursor-pointer">
+                  Refunds & Cancellations
                 </button>
               </li>
             </ul>
@@ -194,7 +194,21 @@ export function NewspaperFooter({
         {/* Authentic Printed Newspaper Registration Strip (Black, Red, Blue, Paper) + Secret #5 */}
         <div className="border-t border-ink-faint">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs font-sans text-ink-muted">
-            <p>© 2026 The UG Backpage · Printed in Archival Newsprint & India Ink for Undergrads.</p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <p>© 2026 The UG Backpage · addstill.in</p>
+              <button type="button" onClick={() => onNavigate('pricing')} className="hover:text-ink underline underline-offset-2 cursor-pointer">
+                Pricing (INR)
+              </button>
+              <button type="button" onClick={() => onNavigate('contact')} className="hover:text-ink underline underline-offset-2 cursor-pointer">
+                Contact Us
+              </button>
+              <button type="button" onClick={() => onNavigate('terms')} className="hover:text-ink underline underline-offset-2 cursor-pointer">
+                Terms & Conditions
+              </button>
+              <button type="button" onClick={() => onNavigate('refunds')} className="hover:text-ink underline underline-offset-2 cursor-pointer">
+                Refunds & Cancellations
+              </button>
+            </div>
             <MarginSecretTrigger
               secretId="footer-colophon"
               discovered={discoveredSecrets.includes('footer-colophon')}

@@ -33,6 +33,7 @@ import { ProjectsPage } from './pages/ProjectsPage';
 import { InternshipsPage } from './pages/InternshipsPage';
 import { MentorsPage } from './pages/MentorsPage';
 import { ComicStudioPage } from './pages/ComicStudioPage';
+import { ContactPage, PricingPage, RefundsPage, TermsPage } from './pages/PolicyPages';
 import type { ComicStripConfig, SavedComicStrip } from './utils/comicStudioLogic';
 import { recordDiscoveredSecret, type ArchetypeId } from './utils/broadsheetLogic';
 import { soundEngine } from './utils/soundEngine';
@@ -492,6 +493,11 @@ export default function App() {
                 onConsumeIncomingPreset={handleConsumePreset}
               />
             )}
+
+            {activePage === 'pricing' && <PricingPage onNavigate={handleNavigate} />}
+            {activePage === 'contact' && <ContactPage onNavigate={handleNavigate} />}
+            {activePage === 'terms' && <TermsPage onNavigate={handleNavigate} />}
+            {activePage === 'refunds' && <RefundsPage onNavigate={handleNavigate} />}
           </motion.div>
         </AnimatePresence>
       </main>
