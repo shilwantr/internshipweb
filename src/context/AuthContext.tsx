@@ -8,6 +8,10 @@ import {
   logoutUser,
   subscribeToUserProfile,
 } from '../services/authService';
+import {
+  getPaymentReturnStatus,
+  submitPaymentConfirmation,
+} from '../services/paymentService';
 
 export type AuthModalView = 'login' | 'register' | 'google-mobile' | 'profile';
 
@@ -72,6 +76,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (existing && existing.mobile) {
           setProfile(existing);
           setPendingGoogleUser(null);
+
+          // Automatically mark payment completed if returning from Cashfree with success param
+          const returnInfo = getPaymentReturnStatus();
+          if (returnInfo.isReturnSuccess && existing.seatStatus !== 'completed') {
+            submitPaymentConfirmation({
+              profile: existing,
+              cashfreeRefId: returnInfo.refId || undefined,
+              markCompleted: true,
+            }).catch((err) => console.warn('Auto payment confirmation error:', err));
+          }
         } else if (user.providerData.some((p) => p.providerId === 'google.com')) {
           // Signed in with Google but hasn't added their mobile number yet
           setProfile(existing);

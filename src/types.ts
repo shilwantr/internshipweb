@@ -102,7 +102,26 @@ export interface UserProfile {
   referredByCode: string | null;
   referredByUid: string | null;
   referralCount: number;
+  paidReferralCount?: number;
+  seatStatus?: 'none' | 'initiated' | 'pending_verification' | 'completed';
+  lastPaymentId?: string | null;
   createdAt: string;
+}
+
+export interface PaymentRecord {
+  id: string;
+  uid: string;
+  userId: string;
+  userName: string;
+  mobile: string;
+  email: string | null;
+  referredByCode: string | null;
+  referredByUid: string | null;
+  paymentLink: string;
+  cashfreeRefId?: string | null;
+  status: 'initiated' | 'pending_verification' | 'completed';
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CampusQuote {

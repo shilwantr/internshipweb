@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Menu, UserCheck, X } from 'lucide-react';
 import type { AppPage, CohortProfile } from '../../types';
 import { ComicButton } from './ComicButton';
+import { CashfreeSeatButton } from './CashfreeSeatButton';
 import { soundEngine } from '../../utils/soundEngine';
 import { useAuth } from '../../context/AuthContext';
 
@@ -129,8 +130,10 @@ export function NewspaperHeader({
             })}
           </nav>
 
-          {/* Zone 3: 1 primary CTA (plus compact mobile menu button on small screens) */}
+          {/* Zone 3: Cashfree seat button (when signed in) + Profile/Auth CTA */}
           <div className="flex items-center gap-2 shrink-0">
+            {profile && <CashfreeSeatButton compact />}
+
             <ComicButton
               variant={profile ? 'secondary' : 'primary'}
               size="sm"

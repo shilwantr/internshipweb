@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Check,
+  CheckCircle2,
   Copy,
   Gift,
   Link2,
@@ -24,7 +25,9 @@ import {
   sanitizeReferralCode,
   signInWithGoogleAccount,
 } from '../../services/authService';
+import { submitPaymentConfirmation } from '../../services/paymentService';
 import { ComicButton } from '../ui/ComicButton';
+import { CashfreeSeatButton } from '../ui/CashfreeSeatButton';
 
 function GoogleIcon() {
   return (
@@ -72,6 +75,8 @@ export function AuthModal() {
   const [notice, setNotice] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [cashfreeRefId, setCashfreeRefId] = useState('');
+  const [confirmingPayment, setConfirmingPayment] = useState(false);
   const [referralUses, setReferralUses] = useState<
     Array<{ userId: string; userName: string; usedAt: string }>
   >([]);
@@ -225,6 +230,31 @@ export function AuthModal() {
       }
     }
     await copyText(link, 'link');
+  };
+
+  const handleConfirmPayment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!profile) return;
+    setError(null);
+    setNotice(null);
+    setConfirmingPayment(true);
+    try {
+      await submitPaymentConfirmation({
+        profile,
+        cashfreeRefId,
+        markCompleted: false,
+      });
+      setProfileDirect({
+        ...profile,
+        seatStatus: 'pending_verification',
+      });
+      setCashfreeRefId('');
+      setNotice('Payment reference submitted! We will verify it and reward your referrer.');
+    } catch (err) {
+      setError(formatAuthError(err));
+    } finally {
+      setConfirmingPayment(false);
+    }
   };
 
   const shareLink = profile ? buildReferralLink(profile.referralCode) : '';
@@ -581,16 +611,87 @@ export function AuthModal() {
                   </div>
                 </div>
 
+                {/* Seat Reservation / Cashfree Payment Card */}
+                <div className="p-4 bg-[#FEFCF8] border border-ink/50 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-editorial italic text-sm text-ink">
+                      Seat Reservation
+                    </span>
+                    <span
+                      className={`text-[10px] font-sans font-semibold uppercase tracking-wider px-2 py-0.5 border ${
+                        profile.seatStatus === 'completed'
+                          ? 'bg-[#eef9ec] border-[#28aa0d] text-[#1c7a09]'
+                          : profile.seatStatus === 'pending_verification'
+                          ? 'bg-comic-blue-soft border-comic-blue/40 text-comic-blue'
+                          : 'bg-paper border-ink/30 text-ink-muted'
+                      }`}
+                    >
+                      {profile.seatStatus === 'completed'
+                        ? 'Confirmed'
+                        : profile.seatStatus === 'pending_verification'
+                        ? 'Verifying'
+                        : profile.seatStatus === 'initiated'
+                        ? 'Payment Started'
+                        : 'Unpaid'}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-center">
+                    <CashfreeSeatButton />
+                  </div>
+
+                  {profile.seatStatus === 'completed' ? (
+                    <p className="flex items-center gap-1.5 text-xs font-sans text-[#1c7a09]">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      Your seat is confirmed
+                      {profile.referredByCode
+                        ? ` · Referral ${profile.referredByCode} credited.`
+                        : '.'}
+                    </p>
+                  ) : (
+                    <form onSubmit={handleConfirmPayment} className="pt-2 border-t border-ink/15 space-y-2">
+                      <p className="text-[11px] font-sans text-ink-muted">
+                        Already paid on Cashfree? Enter your Payment / Order ID below to link it to your account
+                        {profile.referredByCode ? ` and credit referrer ${profile.referredByCode}` : ''}:
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          required
+                          value={cashfreeRefId}
+                          onChange={(e) => setCashfreeRefId(e.target.value)}
+                          placeholder="Cashfree Order / Ref ID"
+                          className="flex-1 px-2.5 py-1.5 text-xs font-mono bg-paper border border-ink/40 text-ink focus:outline-none focus:border-comic-blue"
+                        />
+                        <button
+                          type="submit"
+                          disabled={confirmingPayment}
+                          className="px-3 py-1.5 border border-ink bg-ink text-white text-xs font-sans font-semibold hover:bg-comic-blue cursor-pointer shrink-0 disabled:opacity-60"
+                        >
+                          {confirmingPayment ? '...' : 'Submit'}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+
                 {/* Referral Code & Stats */}
                 <div className="p-4 bg-paper-alt border-2 border-ink space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="font-editorial italic text-sm text-ink">
                       Your Referral Code
                     </span>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-sans font-semibold text-comic-red bg-comic-red-soft border border-comic-red/30 px-2 py-0.5">
-                      <Users className="w-3.5 h-3.5" />
-                      {profile.referralCount ?? 0} joined
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 text-xs font-sans font-semibold text-comic-red bg-comic-red-soft border border-comic-red/30 px-2 py-0.5">
+                        <Users className="w-3.5 h-3.5" />
+                        {profile.referralCount ?? 0} joined
+                      </span>
+                      {(profile.paidReferralCount ?? 0) > 0 && (
+                        <span className="inline-flex items-center gap-1 text-xs font-sans font-semibold text-[#1c7a09] bg-[#eef9ec] border border-[#28aa0d]/40 px-2 py-0.5">
+                          {profile.paidReferralCount} paid
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="flex items-center justify-between gap-2 bg-[#FEFCF8] border border-ink/60 px-3 py-2.5">
