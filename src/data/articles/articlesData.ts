@@ -295,6 +295,177 @@ AFTER:
       },
     ],
   },
+
+  {
+    slug: 'how-mentorship-and-guidance-help-students-land-internships',
+    title: 'How 1-on-1 Mentorship & Guidance Actually Help College Students Land Internships Faster',
+    seoTitle: 'How 1-on-1 Mentorship Helps College Students Land Tech Internships',
+    description:
+      'Discover how structured guidance from working engineers cuts months of wasted tutorial loops, sharpens project quality, and prepares students for real tech interviews.',
+    publishedAt: '2026-12-25',
+    updatedAt: '2026-12-25',
+    readMinutes: 6,
+    author: 'Engineering Mentorship Team',
+    authorCreds: 'Engineers from Google, Visa & Jio • IIT Delhi, NITK & NITP',
+    tags: ['mentorship', 'internship-guidance', 'placements'],
+    relatedServicePath: '/internship-guidance',
+    relatedServiceCta: 'Start 1-on-1 Mentorship With Industry Engineers',
+    sections: [
+      {
+        heading: 'The Hidden Cost of Figuring Everything Out Alone',
+        paragraphs: [
+          'Most undergraduate students do not fail placements because of a lack of effort—they stall because of conflicting advice, tutorial paralysis, and months spent building low-signal clone projects that never pass resume screening.',
+          'Working directly with a mentor who has cleared Google, Visa, or Jio hiring pipelines compresses a year of trial-and-error into a focused 8-week execution plan.',
+        ],
+        bullets: [
+          'Clarity on what to skip: stop juggling 10 playlists and focus strictly on high-yield interview patterns.',
+          'Early feedback loops: catch resume formatting flaws, weak GitHub READMEs, and architecture gaps weeks before deadlines.',
+          'Accountability: weekly milestones turn vague intentions into shipped projects and solved Blind 75 categories.',
+          'Real hiring context: learn how interviewers actually score problem-solving, trade-offs, and communication.',
+        ],
+      },
+      {
+        heading: '5 Concrete Ways Guidance Changes Student Outcomes',
+        paragraphs: [
+          'Whether you are a 1st-year student picking your first stack or a 3rd-year student preparing for summer internship drives, targeted mentorship removes the guesswork at every step.',
+        ],
+        bullets: [
+          '1. Personalized semester roadmap matched to your current coding level.',
+          '2. PR-style code reviews that teach production habits colleges rarely cover.',
+          '3. ATS-safe resume rewrites backed by measurable engineering outcomes.',
+          '4. Off-campus referral and cold-outreach playbooks that actually get replies.',
+          '5. Realistic mock interviews so the real round feels familiar, not stressful.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: 'Does mentorship help even if I am from a non-IIT/NIT college?',
+        a: 'Yes—in fact, students from Tier-2 and Tier-3 colleges benefit the most because clear guidance replaces the missing campus peer network and alumni referral pipeline.',
+      },
+    ],
+  },
+
+  {
+    slug: 'off-campus-internship-guide-tier-2-tier-3-students',
+    title: 'Off-Campus Internship Playbook for Tier-2 & Tier-3 College Students (2027)',
+    seoTitle: 'Off-Campus Internship Guide for Tier-2 & Tier-3 Students (2027)',
+    description:
+      'Step-by-step off-campus strategy covering proof-of-work portfolios, timing, cold outreach templates, and referral tips for students without strong on-campus drives.',
+    publishedAt: '2026-12-25',
+    updatedAt: '2026-12-25',
+    readMinutes: 7,
+    author: 'Career Guidance Team',
+    authorCreds: 'Ex-Google, Visa & Jio Mentors',
+    tags: ['internships', 'off-campus', 'internship-guidance'],
+    relatedServicePath: '/internship-guidance',
+    relatedServiceCta: 'Get Off-Campus Strategy & Referral Guidance',
+    sections: [
+      {
+        heading: 'How to Compete Off-Campus Without a Big College Tag',
+        paragraphs: [
+          'Off-campus hiring cares far more about proof of work than college brand. A live deployed product with clean architecture, strong Blind 75 fluency, and concise outreach consistently opens doors at startups and product companies.',
+        ],
+        bullets: [
+          'Ship 2–3 deployed projects solving real problems (avoid bare To-Do or calculator clones).',
+          'Keep a crisp 1-page single-column PDF resume with clickable GitHub and live demo links.',
+          'Apply within the first 24–48 hours of an opening going live on company career pages.',
+          'Always attach a short, specific referral note showing why your skills fit the exact role.',
+        ],
+      },
+      {
+        heading: 'Short Cold Referral Message Template',
+        paragraphs: [
+          'Engineers receive dozens of vague "Please refer me" messages every week. Keep yours under 4 sentences and link your strongest proof immediately.',
+        ],
+        codeBlock: {
+          label: 'High-Reply Referral Message',
+          lang: 'text',
+          code: `Hi [Name], I noticed the [Role Name] intern opening (Job ID: [ID]) at [Company].
+I recently built [Project Name] using [Stack] — live demo: [URL] — and have solved 75+ core DSA patterns in [Language].
+Here is my 1-page resume: [Link]. Would really appreciate a referral if you think my profile fits!`,
+        },
+      },
+    ],
+    faqs: [
+      {
+        q: 'When should I start applying for summer internships?',
+        a: 'Start applying 4–6 months before your target internship start date, as major product companies and fast-growing startups open roles early.',
+      },
+    ],
+  },
+
+  {
+    slug: 'campus-to-corporate-roadmap-first-year-to-offer',
+    title: 'Campus to Corporate: The Complete Year-by-Year Engineering Roadmap (1st to 4th Year)',
+    seoTitle: 'Campus to Corporate Roadmap for Engineering Students (1st–4th Year)',
+    description:
+      'A clear year-by-year guide mapping exactly what skills, DSA patterns, projects, and internships to prioritize from your first semester to your full-time offer.',
+    publishedAt: '2026-12-25',
+    updatedAt: '2026-12-25',
+    readMinutes: 6,
+    author: 'Curriculum & Mentorship Team',
+    authorCreds: 'IIT Delhi, NITK & NITP Alumni',
+    tags: ['roadmap', 'placements', 'mentorship'],
+    relatedServicePath: '/project-guidance',
+    relatedServiceCta: 'Follow Guided Projects & Semester Roadmaps',
+    sections: [
+      {
+        heading: 'Stop Cramming Everything Into Final Year',
+        paragraphs: [
+          'Spreading your preparation calmly across college semesters beats panicking two months before placements. Here is the exact milestone breakdown our mentors recommend:',
+        ],
+        bullets: [
+          '1st Year: Master one core language (C++, Java, or Python), Git/GitHub basics, and build 1 tiny deployed web app.',
+          '2nd Year: Start Blind 75 pattern practice (Arrays, Two Pointers, Sliding Window, Linked Lists, Trees) and ship 1 full-stack project.',
+          '3rd Year: Complete Graphs & DP, earn a verified internship certificate backed by a real project, pass an ATS resume review, and apply aggressively for summer internships.',
+          '4th Year: Polish system basics (OS, DBMS, CN), run 2–3 mock interviews, and convert internship offers or off-campus interviews into full-time SDE roles.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: 'Is it too late if I am already in 3rd or 4th year?',
+        a: 'Not at all. With a disciplined 8–12 week focus on Blind 75 patterns, 2 strong deployed projects, and mock interviews, you can still land quality internships and entry-level roles.',
+      },
+    ],
+  },
+
+  {
+    slug: 'why-pattern-based-dsa-beats-random-grinding',
+    title: 'Why Pattern-Based DSA Beats Random 500-Question Grinding for Tech Placements',
+    seoTitle: 'Pattern-Based DSA vs Random Grinding for Coding Interviews',
+    description:
+      'Learn why mastering 18 repeatable DSA patterns across Blind 75 helps you solve unseen interview questions faster than memorizing hundreds of random solutions.',
+    publishedAt: '2026-12-25',
+    updatedAt: '2026-12-25',
+    readMinutes: 5,
+    author: 'DSA Curriculum Team',
+    authorCreds: 'Ex-Google, Visa & Jio Engineers',
+    tags: ['dsa', 'blind-75', 'coding-interview'],
+    relatedServicePath: '/practice',
+    relatedServiceCta: 'Practice All 18 Patterns in the Blind 75 IDE',
+    sections: [
+      {
+        heading: 'The Trap of High Question Counts',
+        paragraphs: [
+          'Solving 500 scattered easy/medium questions without tracking the underlying pattern creates a false sense of progress. Under interview pressure, students recognize the problem looks familiar—yet still blank on the transition.',
+        ],
+        bullets: [
+          'Group problems by technique (Sliding Window, Two Heaps, Kahn Topological Sort, Unbounded Knapsack).',
+          'For every solved question, write down the 1-line trigger that tells you when to use that pattern.',
+          'Re-solve tricky patterns from a blank editor 7 days later without peeking at hints.',
+          'Track Red → Green mastery across the Blind 75 sheet so weak categories stand out instantly.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: 'Which language is best for DSA interviews?',
+        a: 'C++, Java, and Python are all widely accepted. Pick the one you can write cleanly without syntax friction—our Practice Lab supports C++, C, Java, and Python with instant judging.',
+      },
+    ],
+  },
 ];
 
 export const ALL_ARTICLE_TAGS = Array.from(new Set(SEO_ARTICLES.flatMap((a) => a.tags)));
