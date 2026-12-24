@@ -1,20 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { getProblemBySlug, type SupportedLanguage } from '../data/blind75';
 import { Blind75Sheet } from '../components/blind75/Blind75Sheet';
 import { ProblemWorkspace } from '../components/blind75/ProblemWorkspace';
 import type { EditorThemeId } from '../components/editor/comicsyThemes';
+import { useAuth } from '../context/AuthContext';
+import { useBlind75Progress } from '../hooks/useBlind75Progress';
 
-const SOLVED_KEY = 'ug_backpage_blind75_solved_v1';
 const THEME_KEY = 'blind75_editor_theme';
-
-function loadSolved(): string[] {
-  try {
-    const raw = window.localStorage.getItem(SOLVED_KEY);
-    return raw ? (JSON.parse(raw) as string[]) : [];
-  } catch {
-    return [];
-  }
-}
 
 function loadSavedCode(slug: string, lang: SupportedLanguage): string | null {
   try {
@@ -43,13 +35,13 @@ function loadEditorTheme(): EditorThemeId {
 }
 
 export function PracticePage() {
+  const { profile } = useAuth();
+  const { solvedSet, markSolved } = useBlind75Progress(profile?.uid ?? null);
+
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [language, setLanguage] = useState<SupportedLanguage>('cpp');
   const [editorTheme, setEditorTheme] = useState<EditorThemeId>(() => loadEditorTheme());
-  const [solved, setSolved] = useState<string[]>(() => loadSolved());
   const [drafts, setDrafts] = useState<Record<string, string>>({});
-
-  const solvedSet = useMemo(() => new Set(solved), [solved]);
 
   const toggleEditorTheme = () => {
     setEditorTheme((prev) => {
@@ -57,19 +49,6 @@ export function PracticePage() {
         prev === 'darkula-comicsy' ? 'whitecula-comicsy' : 'darkula-comicsy';
       try {
         window.localStorage.setItem(THEME_KEY, next);
-      } catch {
-        // Ignore
-      }
-      return next;
-    });
-  };
-
-  const markProblemSolved = (slug: string) => {
-    setSolved((prev) => {
-      if (prev.includes(slug)) return prev;
-      const next = [...prev, slug];
-      try {
-        window.localStorage.setItem(SOLVED_KEY, JSON.stringify(next));
       } catch {
         // Ignore
       }
@@ -114,7 +93,9 @@ export function PracticePage() {
             setSelectedSlug(nextSlug);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          onMarkSolved={(slug) => markProblemSolved(slug)}
+          onMarkSolved={(slug, lang, code, maxTimeMs) =>
+            markSolved(slug, lang, code, maxTimeMs)
+          }
         />
       ) : (
         <Blind75Sheet
