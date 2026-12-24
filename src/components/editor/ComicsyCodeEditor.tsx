@@ -121,7 +121,7 @@ export const ComicsyCodeEditor: React.FC<Props> = ({
       <div className="flex-1 min-h-[380px]">
         <Editor
           beforeMount={registerComicsyThemes}
-          height="380px"
+          height="100%"
           language={MONACO_LANG_MAP[language]}
           value={code}
           theme={theme}
