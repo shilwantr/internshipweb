@@ -27,6 +27,7 @@ import { CampusQuotesSection } from './components/CampusQuotesSection';
 import { NewspaperFooter } from './components/NewspaperFooter';
 import { ProjectBlueprintModal } from './components/modals/ProjectBlueprintModal';
 import { JoinCohortModal } from './components/modals/JoinCohortModal';
+import { AuthModal } from './components/modals/AuthModal';
 import { GuidancePage } from './pages/GuidancePage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { InternshipsPage } from './pages/InternshipsPage';
@@ -538,6 +539,8 @@ export default function App() {
         onClose={() => setSecretsModalOpen(false)}
         onClaimInsiderStrip={handleOpenStudioWithPreset}
       />
+
+      <AuthModal />
     </div>
   );
 }

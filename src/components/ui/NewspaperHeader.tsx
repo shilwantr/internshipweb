@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, UserCheck, X } from 'lucide-react';
 import type { AppPage, CohortProfile } from '../../types';
 import { ComicButton } from './ComicButton';
 import { soundEngine } from '../../utils/soundEngine';
+import { useAuth } from '../../context/AuthContext';
 
 interface NewspaperHeaderProps {
   activePage: AppPage;
@@ -32,6 +33,7 @@ export function NewspaperHeader({
   onOpenSecretsModal,
 }: NewspaperHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { profile, pendingGoogleUser, openAuthModal } = useAuth();
 
   const issueDate = new Intl.DateTimeFormat('en-US', {
     month: 'short',
@@ -130,12 +132,29 @@ export function NewspaperHeader({
           {/* Zone 3: 1 primary CTA (plus compact mobile menu button on small screens) */}
           <div className="flex items-center gap-2 shrink-0">
             <ComicButton
-              variant="primary"
+              variant={profile ? 'secondary' : 'primary'}
               size="sm"
-              onClick={onOpenJoinModal}
-              aria-label={cohortProfile ? `View member card for ${cohortProfile.name}` : 'Join Free'}
+              onClick={() => openAuthModal()}
+              aria-label={
+                profile
+                  ? `Open profile and referral code for ${profile.name}`
+                  : pendingGoogleUser
+                  ? 'Finish account setup'
+                  : 'Sign in or join free'
+              }
             >
-              {cohortProfile ? `${cohortProfile.year} Member` : 'Join Free'}
+              {profile ? (
+                <>
+                  <UserCheck className="w-3.5 h-3.5" strokeWidth={2.2} />
+                  <span>{profile.name.split(' ')[0]}</span>
+                </>
+              ) : pendingGoogleUser ? (
+                'Finish Setup'
+              ) : cohortProfile ? (
+                `${cohortProfile.year} Member`
+              ) : (
+                'Sign In / Join'
+              )}
             </ComicButton>
 
             <button

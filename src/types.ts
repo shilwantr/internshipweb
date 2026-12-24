@@ -90,6 +90,21 @@ export interface CohortProfile {
   joinedAt: string;
 }
 
+export interface UserProfile {
+  uid: string;
+  userId: string;
+  name: string;
+  mobile: string;
+  email: string | null;
+  photoURL: string | null;
+  authProvider: 'mobile' | 'google';
+  referralCode: string;
+  referredByCode: string | null;
+  referredByUid: string | null;
+  referralCount: number;
+  createdAt: string;
+}
+
 export interface CampusQuote {
   id: string;
   quote: string;
