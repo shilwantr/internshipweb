@@ -231,7 +231,7 @@ export function ContactPage({ onNavigate }: PolicyPageProps) {
             <Phone className="w-4 h-4" />
             Phone / WhatsApp
           </div>
-          <p className="font-sans text-base font-semibold text-ink">+91 98765 43210</p>
+          <p className="font-sans text-base font-semibold text-ink">+91 9680338852</p>
           <p className="text-xs text-ink-muted">Please mention your User ID or Cashfree Order ID.</p>
         </div>
 
