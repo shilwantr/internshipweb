@@ -1,17 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
-  Check,
   CheckCircle2,
   Circle,
-  Code2,
-  Copy,
   Lightbulb,
-  Loader2,
-  Play,
-  RotateCcw,
   Search,
-  Send,
   XCircle,
 } from 'lucide-react';
 import {
@@ -21,15 +14,37 @@ import {
   type Difficulty,
   type SupportedLanguage,
 } from '../data/blind75';
+import { ComicsyCodeEditor } from '../components/editor/ComicsyCodeEditor';
+import type { EditorThemeId } from '../components/editor/comicsyThemes';
 
 const SOLVED_KEY = 'ug_backpage_blind75_solved_v1';
+const THEME_KEY = 'blind75_editor_theme';
 
-const LANG_LABELS: Record<SupportedLanguage, string> = {
-  cpp: 'C++',
-  c: 'C',
-  java: 'Java',
-  python: 'Python',
-};
+function loadSavedCode(slug: string, lang: SupportedLanguage): string | null {
+  try {
+    return window.localStorage.getItem(`blind75_code:${slug}:${lang}`);
+  } catch {
+    return null;
+  }
+}
+
+function saveCodeDraft(slug: string, lang: SupportedLanguage, value: string): void {
+  try {
+    window.localStorage.setItem(`blind75_code:${slug}:${lang}`, value);
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function loadEditorTheme(): EditorThemeId {
+  try {
+    const raw = window.localStorage.getItem(THEME_KEY);
+    if (raw === 'whitecula-comicsy' || raw === 'darkula-comicsy') return raw;
+  } catch {
+    // Ignore
+  }
+  return 'darkula-comicsy';
+}
 
 const DIFF_STYLE: Record<Difficulty, string> = {
   Easy: 'bg-[#eef9ec] text-[#1c7a09] border-[#28aa0d]/40',
@@ -76,12 +91,25 @@ export function PracticePage() {
   const [query, setQuery] = useState('');
   const [language, setLanguage] = useState<SupportedLanguage>('cpp');
   const [showHints, setShowHints] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [editorTheme, setEditorTheme] = useState<EditorThemeId>(() => loadEditorTheme());
   const [solved, setSolved] = useState<string[]>(() => loadSolved());
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [runningMode, setRunningMode] = useState<'run' | 'submit' | null>(null);
   const [judgeResult, setJudgeResult] = useState<JudgeResponse | null>(null);
   const [judgeError, setJudgeError] = useState<string | null>(null);
+
+  const toggleEditorTheme = () => {
+    setEditorTheme((prev) => {
+      const next: EditorThemeId =
+        prev === 'darkula-comicsy' ? 'whitecula-comicsy' : 'darkula-comicsy';
+      try {
+        window.localStorage.setItem(THEME_KEY, next);
+      } catch {
+        // Ignore
+      }
+      return next;
+    });
+  };
 
   const toggleSolved = (slug: string) => {
     setSolved((prev) => {
@@ -111,16 +139,6 @@ export function PracticePage() {
   }, [categoryFilter, difficultyFilter, query]);
 
   const activeProblem = selectedSlug ? getProblemBySlug(selectedSlug) : undefined;
-
-  const copyStarterCode = async (code: string) => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      // Ignore clipboard errors
-    }
-  };
 
   const markSolved = (slug: string) => {
     setSolved((prev) => {
@@ -177,7 +195,27 @@ export function PracticePage() {
     const visibleTests = activeProblem.testCases.filter((t) => !t.isHidden);
     const hiddenCount = activeProblem.testCases.filter((t) => t.isHidden).length;
     const draftKey = `${activeProblem.slug}:${language}`;
-    const currentCode = drafts[draftKey] ?? activeProblem.starterCode[language];
+    const currentCode =
+      drafts[draftKey] ??
+      loadSavedCode(activeProblem.slug, language) ??
+      activeProblem.starterCode[language];
+
+    const handleCodeChange = (val: string) => {
+      setDrafts((prev) => ({ ...prev, [draftKey]: val }));
+      saveCodeDraft(activeProblem.slug, language, val);
+    };
+
+    const handleResetCode = () => {
+      const starter = activeProblem.starterCode[language];
+      setDrafts((prev) => ({ ...prev, [draftKey]: starter }));
+      try {
+        window.localStorage.removeItem(`blind75_code:${activeProblem.slug}:${language}`);
+      } catch {
+        // Ignore
+      }
+      setJudgeResult(null);
+      setJudgeError(null);
+    };
 
     return (
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
@@ -302,103 +340,25 @@ export function PracticePage() {
             </div>
           </div>
 
-          {/* Right: Live editable code editor + Run/Submit judge */}
+          {/* Right: Monaco Comicsy Code Editor + Judge verdicts */}
           <div className="lg:col-span-6 space-y-4">
-            <div className="bg-[#191716] border-2 border-ink shadow-[4px_4px_0px_#D63342] text-[#FBF8F3] overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-white/15 bg-[#24211f]">
-                <div className="flex items-center gap-1.5">
-                  <Code2 className="w-4 h-4 text-[#D63342] mr-1" />
-                  {(['cpp', 'c', 'java', 'python'] as SupportedLanguage[]).map((lang) => (
-                    <button
-                      key={lang}
-                      type="button"
-                      onClick={() => {
-                        setLanguage(lang);
-                        setJudgeResult(null);
-                        setJudgeError(null);
-                      }}
-                      className={`px-2.5 py-1 text-xs font-sans font-semibold cursor-pointer transition-colors ${
-                        language === lang
-                          ? 'bg-[#D63342] text-white'
-                          : 'text-white/70 hover:text-white hover:bg-white/10'
-                      }`}
-                    >
-                      {LANG_LABELS[lang]}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDrafts((prev) => ({
-                        ...prev,
-                        [draftKey]: activeProblem.starterCode[language],
-                      }))
-                    }
-                    title="Reset to starter code"
-                    className="inline-flex items-center gap-1 text-xs font-sans text-white/70 hover:text-white cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    Reset
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => copyStarterCode(currentCode)}
-                    className="inline-flex items-center gap-1 text-xs font-sans text-white/80 hover:text-white cursor-pointer"
-                  >
-                    {copied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    {copied ? 'Copied' : 'Copy'}
-                  </button>
-                </div>
-              </div>
-
-              <textarea
-                value={currentCode}
-                onChange={(e) =>
-                  setDrafts((prev) => ({ ...prev, [draftKey]: e.target.value }))
-                }
-                spellCheck={false}
-                aria-label="Code editor"
-                className="w-full min-h-[340px] p-4 bg-[#191716] text-[#FBF8F3] text-xs sm:text-[13px] font-mono leading-relaxed focus:outline-none resize-y"
-              />
-
-              <div className="px-4 py-3 border-t border-white/15 bg-[#24211f] flex flex-wrap items-center justify-between gap-3">
-                <div className="text-[11px] font-sans text-white/60">
-                  {activeProblem.compareMode} · {activeProblem.timeLimitMs} ms
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={runningMode !== null}
-                    onClick={() => handleJudge('run')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-sans font-semibold border border-white/30 bg-white/10 text-white hover:bg-white/20 cursor-pointer disabled:opacity-50"
-                  >
-                    {runningMode === 'run' ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Play className="w-3.5 h-3.5" />
-                    )}
-                    Run Samples
-                  </button>
-                  <button
-                    type="button"
-                    disabled={runningMode !== null}
-                    onClick={() => handleJudge('submit')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-sans font-semibold bg-[#28aa0d] text-white hover:brightness-110 cursor-pointer disabled:opacity-50"
-                  >
-                    {runningMode === 'submit' ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Send className="w-3.5 h-3.5" />
-                    )}
-                    Submit All
-                  </button>
-                </div>
-              </div>
-            </div>
+            <ComicsyCodeEditor
+              slug={activeProblem.slug}
+              language={language}
+              onLanguageChange={(lang) => {
+                setLanguage(lang);
+                setJudgeResult(null);
+                setJudgeError(null);
+              }}
+              code={currentCode}
+              onCodeChange={handleCodeChange}
+              theme={editorTheme}
+              onThemeToggle={toggleEditorTheme}
+              onReset={handleResetCode}
+              onRun={() => handleJudge('run')}
+              onSubmit={() => handleJudge('submit')}
+              isRunning={runningMode !== null}
+            />
 
             {/* Judge Error */}
             {judgeError && (
