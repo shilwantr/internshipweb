@@ -1,0 +1,23 @@
+# Allow all major search engine crawlers
+User-agent: *
+Allow: /
+
+# Block private user dashboards, checkout callbacks & API routes from indexing
+Disallow: /api/
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /auth/
+Disallow: /checkout/callback
+Disallow: /thank-you
+Disallow: /*?*utm_
+Disallow: /*?*fbclid=
+
+# Explicitly allow static SEO assets
+Allow: /favicon.svg
+Allow: /og-default.png
+Allow: /sitemap.xml
+Allow: /sitemap-pages.xml
+Allow: /sitemap-articles.xml
+Allow: /sitemap-blind75.xml
+
+Sitemap: https://www.addstill.in/sitemap.xml
