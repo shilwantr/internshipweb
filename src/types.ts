@@ -5,6 +5,7 @@ export type AppPage =
   | 'internships'
   | 'mentors'
   | 'studio'
+  | 'practice'
   | 'pricing'
   | 'contact'
   | 'terms'

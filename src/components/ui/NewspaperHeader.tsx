@@ -18,6 +18,7 @@ interface NewspaperHeaderProps {
 
 const NAV_ITEMS: { id: AppPage; label: string; scrollToJourney?: boolean }[] = [
   { id: 'guidance', label: 'Guidance' },
+  { id: 'practice', label: 'Practice' },
   { id: 'projects', label: 'Projects' },
   { id: 'internships', label: 'Internships' },
   { id: 'mentors', label: 'Mentors' },

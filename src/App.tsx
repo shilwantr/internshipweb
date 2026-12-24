@@ -34,6 +34,7 @@ import { InternshipsPage } from './pages/InternshipsPage';
 import { MentorsPage } from './pages/MentorsPage';
 import { ComicStudioPage } from './pages/ComicStudioPage';
 import { ContactPage, PricingPage, RefundsPage, TermsPage } from './pages/PolicyPages';
+import { PracticePage } from './pages/PracticePage';
 import type { ComicStripConfig, SavedComicStrip } from './utils/comicStudioLogic';
 import { recordDiscoveredSecret, type ArchetypeId } from './utils/broadsheetLogic';
 import { soundEngine } from './utils/soundEngine';
@@ -494,6 +495,7 @@ export default function App() {
               />
             )}
 
+            {activePage === 'practice' && <PracticePage />}
             {activePage === 'pricing' && <PricingPage onNavigate={handleNavigate} />}
             {activePage === 'contact' && <ContactPage onNavigate={handleNavigate} />}
             {activePage === 'terms' && <TermsPage onNavigate={handleNavigate} />}
