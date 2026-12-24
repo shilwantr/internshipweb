@@ -34,14 +34,36 @@ function loadEditorTheme(): EditorThemeId {
   return 'darkula-comicsy';
 }
 
+function getInitialSlugFromUrl(): string | null {
+  if (typeof window === 'undefined') return null;
+  const clean = window.location.pathname.replace(/\/+$/, '');
+  const prefix = '/practice/blind75/';
+  if (clean.startsWith(prefix)) {
+    const slug = clean.slice(prefix.length);
+    return getProblemBySlug(slug) ? slug : null;
+  }
+  return null;
+}
+
 export function PracticePage() {
   const { profile } = useAuth();
   const { solvedSet, markSolved } = useBlind75Progress(profile?.uid ?? null);
 
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(() => getInitialSlugFromUrl());
   const [language, setLanguage] = useState<SupportedLanguage>('cpp');
   const [editorTheme, setEditorTheme] = useState<EditorThemeId>(() => loadEditorTheme());
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+
+  const selectProblemSlug = (slug: string | null) => {
+    setSelectedSlug(slug);
+    if (typeof window !== 'undefined') {
+      const target = slug ? `/practice/blind75/${slug}` : '/practice/blind75';
+      if (window.location.pathname !== target) {
+        window.history.pushState({}, '', target);
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const toggleEditorTheme = () => {
     setEditorTheme((prev) => {
@@ -88,11 +110,8 @@ export function PracticePage() {
               // Ignore
             }
           }}
-          onBack={() => setSelectedSlug(null)}
-          onNextProblem={(nextSlug) => {
-            setSelectedSlug(nextSlug);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
+          onBack={() => selectProblemSlug(null)}
+          onNextProblem={(nextSlug) => selectProblemSlug(nextSlug)}
           onMarkSolved={(slug, lang, code, maxTimeMs) =>
             markSolved(slug, lang, code, maxTimeMs)
           }
@@ -100,10 +119,7 @@ export function PracticePage() {
       ) : (
         <Blind75Sheet
           solvedSet={solvedSet}
-          onSelectProblem={(slug) => {
-            setSelectedSlug(slug);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
+          onSelectProblem={(slug) => selectProblemSlug(slug)}
         />
       )}
     </section>

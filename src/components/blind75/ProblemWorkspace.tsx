@@ -17,6 +17,9 @@ import {
 } from '../../data/blind75';
 import { ComicsyCodeEditor } from '../editor/ComicsyCodeEditor';
 import type { EditorThemeId } from '../editor/comicsyThemes';
+import { SeoHead, buildBreadcrumbSchema } from '../seo/SeoHead';
+import { Breadcrumbs } from '../seo/Breadcrumbs';
+import { SITE_CONFIG } from '../../config/site';
 
 const SPLIT_STORAGE_KEY = 'blind75_split_pct';
 
@@ -215,8 +218,57 @@ export const ProblemWorkspace: React.FC<ProblemWorkspaceProps> = ({
       ? { flex: '1 1 0%', minWidth: 0 }
       : { flex: '1 1 100%' };
 
+  const learningResourceSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'LearningResource',
+    name: `${problem.title} — Blind 75 Practice (${problem.category})`,
+    description: `Practice ${problem.title} (${problem.difficulty}, ${problem.patternTag}) with instant C++, C, Java & Python code execution and automated test cases.`,
+    educationalLevel: problem.difficulty,
+    learningResourceType: 'Coding Exercise',
+    teaches: [problem.category, problem.patternTag, 'Data Structures and Algorithms'],
+    provider: { '@type': 'Organization', name: SITE_CONFIG.name, url: SITE_CONFIG.url },
+  };
+
   return (
     <div className={wrapperClass}>
+      <SeoHead
+        title={`${problem.title} (${problem.difficulty}) — Blind 75 IDE`}
+        description={`Solve ${problem.title} (${problem.category}, ${problem.patternTag}) using C++, C, Java & Python and validate solutions against automated test cases.`}
+        path={`/practice/blind75/${problem.slug}`}
+        keywords={[
+          problem.title.toLowerCase(),
+          problem.category.toLowerCase(),
+          problem.patternTag.toLowerCase(),
+          'blind 75',
+          'dsa practice',
+        ]}
+        schemas={[
+          learningResourceSchema,
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Blind 75 DSA', path: '/practice/blind75' },
+            { name: problem.title, path: `/practice/blind75/${problem.slug}` },
+          ]),
+        ]}
+      />
+
+      {!isFullscreen && (
+        <Breadcrumbs
+          items={[
+            { name: 'Home', path: '/' },
+            { name: 'Blind 75 DSA', path: '/practice/blind75' },
+            { name: problem.title },
+          ]}
+          onNavigate={(path) => {
+            if (path === '/practice/blind75') {
+              onBack();
+            } else if (path === '/') {
+              window.location.href = '/';
+            }
+          }}
+        />
+      )}
+
       {/* Top Bar: Back + Layout Switcher + Fullscreen + Status */}
       <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 flex-wrap">

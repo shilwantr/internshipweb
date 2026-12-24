@@ -216,6 +216,10 @@ export function NewspaperFooter({
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs font-sans text-ink-muted">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <p>© 2026 The UG Backpage · addstill.in</p>
+              <span className="hidden sm:inline text-ink-muted/60">·</span>
+              <span className="font-medium text-ink">
+                Mentors from Google, Visa & Jio · IIT Delhi, NITK & NITP
+              </span>
               <button type="button" onClick={() => onNavigate('pricing')} className="hover:text-ink underline underline-offset-2 cursor-pointer">
                 Pricing (INR)
               </button>
@@ -228,6 +232,9 @@ export function NewspaperFooter({
               <button type="button" onClick={() => onNavigate('refunds')} className="hover:text-ink underline underline-offset-2 cursor-pointer">
                 Refunds & Cancellations
               </button>
+              <a href="/sitemap.xml" className="hover:text-ink underline underline-offset-2">
+                Sitemap
+              </a>
             </div>
             <MarginSecretTrigger
               secretId="footer-colophon"

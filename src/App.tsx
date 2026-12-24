@@ -69,6 +69,7 @@ function getInitialPageFromUrl(): AppPage {
   if (typeof window === 'undefined') return 'home';
   const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
   if (cleanPath.startsWith('/articles/')) return 'articles';
+  if (cleanPath.startsWith('/practice/blind75')) return 'practice';
   return PATH_TO_APP_PAGE[cleanPath] || 'home';
 }
 
