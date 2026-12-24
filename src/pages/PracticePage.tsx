@@ -7,7 +7,12 @@ import {
   Code2,
   Copy,
   Lightbulb,
+  Loader2,
+  Play,
+  RotateCcw,
   Search,
+  Send,
+  XCircle,
 } from 'lucide-react';
 import {
   BLIND75_CATALOG,
@@ -41,6 +46,29 @@ function loadSolved(): string[] {
   }
 }
 
+interface JudgeCaseResult {
+  id: string;
+  isHidden: boolean;
+  passed: boolean;
+  verdict: string;
+  input: string;
+  expectedOutput: string;
+  actualOutput: string;
+  stderr: string;
+  timeMs: number;
+  memoryKb: number;
+}
+
+interface JudgeResponse {
+  allPassed: boolean;
+  verdict: string;
+  compileError?: string;
+  passedCount: number;
+  totalCount: number;
+  results: JudgeCaseResult[];
+  error?: string;
+}
+
 export function PracticePage() {
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
@@ -50,6 +78,10 @@ export function PracticePage() {
   const [showHints, setShowHints] = useState(false);
   const [copied, setCopied] = useState(false);
   const [solved, setSolved] = useState<string[]>(() => loadSolved());
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [runningMode, setRunningMode] = useState<'run' | 'submit' | null>(null);
+  const [judgeResult, setJudgeResult] = useState<JudgeResponse | null>(null);
+  const [judgeError, setJudgeError] = useState<string | null>(null);
 
   const toggleSolved = (slug: string) => {
     setSolved((prev) => {
@@ -90,10 +122,62 @@ export function PracticePage() {
     }
   };
 
+  const markSolved = (slug: string) => {
+    setSolved((prev) => {
+      if (prev.includes(slug)) return prev;
+      const next = [...prev, slug];
+      try {
+        window.localStorage.setItem(SOLVED_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const handleJudge = async (mode: 'run' | 'submit') => {
+    if (!activeProblem) return;
+    const draftKey = `${activeProblem.slug}:${language}`;
+    const code = drafts[draftKey] ?? activeProblem.starterCode[language];
+    setRunningMode(mode);
+    setJudgeError(null);
+    setJudgeResult(null);
+    try {
+      const res = await fetch('/api/judge/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slug: activeProblem.slug,
+          language,
+          code,
+          mode,
+        }),
+      });
+      const data = (await res.json()) as JudgeResponse;
+      if (!res.ok) {
+        setJudgeError(data.error || `Request failed with HTTP ${res.status}`);
+        return;
+      }
+      setJudgeResult(data);
+      // Only mark SOLVED when submitting all test cases and all pass
+      if (mode === 'submit' && data.allPassed) {
+        markSolved(activeProblem.slug);
+      }
+    } catch (err) {
+      setJudgeError(
+        err instanceof Error ? err.message : 'Unable to reach execution server.'
+      );
+    } finally {
+      setRunningMode(null);
+    }
+  };
+
   if (activeProblem) {
     const isSolved = solved.includes(activeProblem.slug);
     const visibleTests = activeProblem.testCases.filter((t) => !t.isHidden);
     const hiddenCount = activeProblem.testCases.filter((t) => t.isHidden).length;
+    const draftKey = `${activeProblem.slug}:${language}`;
+    const currentCode = drafts[draftKey] ?? activeProblem.starterCode[language];
 
     return (
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
@@ -103,6 +187,8 @@ export function PracticePage() {
             onClick={() => {
               setSelectedSlug(null);
               setShowHints(false);
+              setJudgeResult(null);
+              setJudgeError(null);
             }}
             className="inline-flex items-center gap-1.5 text-sm font-sans font-semibold text-ink-muted hover:text-comic-red cursor-pointer"
           >
@@ -216,9 +302,9 @@ export function PracticePage() {
             </div>
           </div>
 
-          {/* Right: Multi-language starter code boilerplate */}
-          <div className="lg:col-span-6">
-            <div className="bg-[#191716] border-2 border-ink shadow-[4px_4px_0px_#D63342] text-[#FBF8F3] overflow-hidden sticky top-20">
+          {/* Right: Live editable code editor + Run/Submit judge */}
+          <div className="lg:col-span-6 space-y-4">
+            <div className="bg-[#191716] border-2 border-ink shadow-[4px_4px_0px_#D63342] text-[#FBF8F3] overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-white/15 bg-[#24211f]">
                 <div className="flex items-center gap-1.5">
                   <Code2 className="w-4 h-4 text-[#D63342] mr-1" />
@@ -226,7 +312,11 @@ export function PracticePage() {
                     <button
                       key={lang}
                       type="button"
-                      onClick={() => setLanguage(lang)}
+                      onClick={() => {
+                        setLanguage(lang);
+                        setJudgeResult(null);
+                        setJudgeError(null);
+                      }}
                       className={`px-2.5 py-1 text-xs font-sans font-semibold cursor-pointer transition-colors ${
                         language === lang
                           ? 'bg-[#D63342] text-white'
@@ -238,25 +328,152 @@ export function PracticePage() {
                   ))}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => copyStarterCode(activeProblem.starterCode[language])}
-                  className="inline-flex items-center gap-1 text-xs font-sans text-white/80 hover:text-white cursor-pointer"
-                >
-                  {copied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copied ? 'Copied' : 'Copy'}
-                </button>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDrafts((prev) => ({
+                        ...prev,
+                        [draftKey]: activeProblem.starterCode[language],
+                      }))
+                    }
+                    title="Reset to starter code"
+                    className="inline-flex items-center gap-1 text-xs font-sans text-white/70 hover:text-white cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Reset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => copyStarterCode(currentCode)}
+                    className="inline-flex items-center gap-1 text-xs font-sans text-white/80 hover:text-white cursor-pointer"
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5 text-green-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copied ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
               </div>
 
-              <pre className="p-4 text-xs sm:text-[13px] font-mono leading-relaxed overflow-x-auto max-h-[540px]">
-                {activeProblem.starterCode[language]}
-              </pre>
+              <textarea
+                value={currentCode}
+                onChange={(e) =>
+                  setDrafts((prev) => ({ ...prev, [draftKey]: e.target.value }))
+                }
+                spellCheck={false}
+                aria-label="Code editor"
+                className="w-full min-h-[340px] p-4 bg-[#191716] text-[#FBF8F3] text-xs sm:text-[13px] font-mono leading-relaxed focus:outline-none resize-y"
+              />
 
-              <div className="px-4 py-2.5 border-t border-white/15 text-[11px] font-sans text-white/65 flex items-center justify-between">
-                <span>Compare mode: {activeProblem.compareMode}</span>
-                <span>Time limit: {activeProblem.timeLimitMs} ms</span>
+              <div className="px-4 py-3 border-t border-white/15 bg-[#24211f] flex flex-wrap items-center justify-between gap-3">
+                <div className="text-[11px] font-sans text-white/60">
+                  {activeProblem.compareMode} · {activeProblem.timeLimitMs} ms
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={runningMode !== null}
+                    onClick={() => handleJudge('run')}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-sans font-semibold border border-white/30 bg-white/10 text-white hover:bg-white/20 cursor-pointer disabled:opacity-50"
+                  >
+                    {runningMode === 'run' ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Play className="w-3.5 h-3.5" />
+                    )}
+                    Run Samples
+                  </button>
+                  <button
+                    type="button"
+                    disabled={runningMode !== null}
+                    onClick={() => handleJudge('submit')}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-sans font-semibold bg-[#28aa0d] text-white hover:brightness-110 cursor-pointer disabled:opacity-50"
+                  >
+                    {runningMode === 'submit' ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Send className="w-3.5 h-3.5" />
+                    )}
+                    Submit All
+                  </button>
+                </div>
               </div>
             </div>
+
+            {/* Judge Error */}
+            {judgeError && (
+              <div className="p-4 bg-comic-red-soft border-2 border-comic-red text-xs font-sans text-comic-red">
+                {judgeError}
+              </div>
+            )}
+
+            {/* Judge Verdicts */}
+            {judgeResult && (
+              <div className="bg-[#FEFCF8] border-2 border-ink p-4 space-y-3">
+                <div className="flex items-center justify-between border-b border-ink-faint pb-2">
+                  <div className="flex items-center gap-2">
+                    {judgeResult.allPassed ? (
+                      <CheckCircle2 className="w-4 h-4 text-[#28aa0d]" />
+                    ) : (
+                      <XCircle className="w-4 h-4 text-comic-red" />
+                    )}
+                    <span
+                      className={`font-sans text-sm font-bold ${
+                        judgeResult.allPassed ? 'text-[#1c7a09]' : 'text-comic-red'
+                      }`}
+                    >
+                      {judgeResult.verdict}
+                    </span>
+                  </div>
+                  <span className="font-mono text-xs text-ink-muted tabular-nums">
+                    {judgeResult.passedCount} / {judgeResult.totalCount} passed
+                  </span>
+                </div>
+
+                {judgeResult.compileError && (
+                  <pre className="p-3 bg-comic-red-soft border border-comic-red/40 text-xs font-mono text-comic-red overflow-x-auto whitespace-pre-wrap">
+                    {judgeResult.compileError}
+                  </pre>
+                )}
+
+                <div className="space-y-2 max-h-72 overflow-y-auto">
+                  {judgeResult.results.map((r, i) => (
+                    <div
+                      key={r.id}
+                      className={`p-2.5 border text-xs font-mono space-y-1 ${
+                        r.passed
+                          ? 'bg-[#eef9ec] border-[#28aa0d]/40'
+                          : 'bg-comic-red-soft/60 border-comic-red/40'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between font-sans font-semibold">
+                        <span>
+                          Case {i + 1} {r.isHidden ? '(Hidden)' : ''} — {r.verdict}
+                        </span>
+                        <span className="text-[11px] font-normal text-ink-muted tabular-nums">
+                          {r.timeMs}ms · {r.memoryKb}KB
+                        </span>
+                      </div>
+                      {!r.passed && !r.isHidden && (
+                        <div className="grid grid-cols-2 gap-2 pt-1">
+                          <div>
+                            <span className="text-[10px] font-sans uppercase text-ink-muted">Expected</span>
+                            <pre className="whitespace-pre-wrap">{r.expectedOutput || '(empty)'}</pre>
+                          </div>
+                          <div>
+                            <span className="text-[10px] font-sans uppercase text-ink-muted">Actual</span>
+                            <pre className="whitespace-pre-wrap">{r.actualOutput || '(empty)'}</pre>
+                          </div>
+                        </div>
+                      )}
+                      {r.stderr && (
+                        <pre className="text-[11px] text-comic-red whitespace-pre-wrap">{r.stderr}</pre>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
