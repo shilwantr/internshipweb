@@ -1,0 +1,82 @@
+:root {
+  --ink-black: #111111;
+
+  /* Comicsy Red (Unsolved State) */
+  --comicsy-red-bg: #FFE3E1;
+  --comicsy-red-badge: #FF3B30;
+  --comicsy-red-hover: #FFD0CC;
+
+  /* Comicsy Green (Solved State) */
+  --comicsy-green-bg: #D9FDE5;
+  --comicsy-green-badge: #00D26A;
+  --comicsy-green-hover: #BEFACF;
+
+  /* Halftone & Comic Paper */
+  --comic-paper: #FFFDF7;
+  --comic-yellow: #FFE600;
+}
+
+.comic-card-unsolved {
+  background-color: var(--comicsy-red-bg);
+  border: 3px solid var(--ink-black);
+  box-shadow: 4px 4px 0px var(--ink-black);
+  transition: transform 140ms ease, background-color 280ms ease, box-shadow 140ms ease;
+}
+
+.comic-card-unsolved:hover {
+  background-color: var(--comicsy-red-hover);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px var(--ink-black);
+}
+
+.comic-card-solved {
+  background-color: var(--comicsy-green-bg);
+  border: 3px solid var(--ink-black);
+  box-shadow: 4px 4px 0px var(--ink-black);
+  transition: transform 140ms ease, background-color 280ms ease, box-shadow 140ms ease;
+}
+
+.comic-card-solved:hover {
+  background-color: var(--comicsy-green-hover);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px var(--ink-black);
+}
+
+.comic-badge-red {
+  background-color: var(--comicsy-red-badge);
+  color: #ffffff;
+  border: 2px solid var(--ink-black);
+  box-shadow: 2px 2px 0px var(--ink-black);
+}
+
+.comic-badge-green {
+  background-color: var(--comicsy-green-badge);
+  color: var(--ink-black);
+  border: 2px solid var(--ink-black);
+  box-shadow: 2px 2px 0px var(--ink-black);
+}
+
+@keyframes comicPop {
+  0% {
+    transform: scale(0.85) rotate(-4deg);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.12) rotate(2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.animate-comic-pop {
+  animation: comicPop 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.comic-halftone-bg {
+  background-color: var(--comic-paper);
+  background-image: radial-gradient(#11111118 1.25px, transparent 1.25px);
+  background-size: 14px 14px;
+}
