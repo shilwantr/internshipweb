@@ -36,6 +36,9 @@ import { ComicStudioPage } from './pages/ComicStudioPage';
 import { ContactPage, PricingPage, RefundsPage, TermsPage } from './pages/PolicyPages';
 import { PracticePage } from './pages/PracticePage';
 import { ServiceLandingPage } from './pages/ServiceLandingPage';
+import { ArticlesIndexPage } from './pages/ArticlesIndexPage';
+import { ArticleDetailPage } from './pages/ArticleDetailPage';
+import { getArticleBySlug } from './data/articles/articlesData';
 import { SERVICE_PAGE_SLUGS } from './data/seo/servicePages';
 import { SeoHead, buildOrganizationSchema } from './components/seo/SeoHead';
 import { SITE_CONFIG } from './config/site';
@@ -59,12 +62,26 @@ const PATH_TO_APP_PAGE: Record<string, AppPage> = {
   '/resume-review': 'resume-review',
   '/project-guidance': 'project-guidance',
   '/courses': 'courses',
+  '/articles': 'articles',
 };
 
 function getInitialPageFromUrl(): AppPage {
   if (typeof window === 'undefined') return 'home';
   const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (cleanPath.startsWith('/articles/')) return 'articles';
   return PATH_TO_APP_PAGE[cleanPath] || 'home';
+}
+
+function getInitialArticleRoute(): { slug: string | null; tag: string | null } {
+  if (typeof window === 'undefined') return { slug: null, tag: null };
+  const cleanPath = window.location.pathname.replace(/\/+$/, '');
+  if (cleanPath.startsWith('/articles/tag/')) {
+    return { slug: null, tag: cleanPath.slice('/articles/tag/'.length) };
+  }
+  if (cleanPath.startsWith('/articles/')) {
+    return { slug: cleanPath.slice('/articles/'.length), tag: null };
+  }
+  return { slug: null, tag: null };
 }
 import type { ComicStripConfig, SavedComicStrip } from './utils/comicStudioLogic';
 import { recordDiscoveredSecret, type ArchetypeId } from './utils/broadsheetLogic';
@@ -120,6 +137,8 @@ function loadPersistedState(): PersistedState {
 
 export default function App() {
   const [activePage, setActivePage] = useState<AppPage>(() => getInitialPageFromUrl());
+  const [articleSlug, setArticleSlug] = useState<string | null>(() => getInitialArticleRoute().slug);
+  const [articleTag, setArticleTag] = useState<string | null>(() => getInitialArticleRoute().tag);
   const [state, setState] = useState<PersistedState>(() => loadPersistedState());
   const [selectedBlueprint, setSelectedBlueprint] = useState<ProjectBlueprint | null>(null);
   const [joinModalOpen, setJoinModalOpen] = useState(false);
@@ -178,6 +197,10 @@ export default function App() {
     }
 
     setActivePage(page);
+    if (page !== 'articles') {
+      setArticleSlug(null);
+      setArticleTag(null);
+    }
     if (typeof window !== 'undefined') {
       const nextPath = page === 'home' ? '/' : `/${page}`;
       if (window.location.pathname !== nextPath) {
@@ -187,8 +210,33 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const openArticle = (slug: string) => {
+    setActivePage('articles');
+    setArticleSlug(slug);
+    setArticleTag(null);
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', `/articles/${slug}`);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const selectArticleTag = (tag: string | null) => {
+    setActivePage('articles');
+    setArticleSlug(null);
+    setArticleTag(tag);
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', tag ? `/articles/tag/${tag}` : '/articles');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   useEffect(() => {
-    const onPopState = () => setActivePage(getInitialPageFromUrl());
+    const onPopState = () => {
+      setActivePage(getInitialPageFromUrl());
+      const r = getInitialArticleRoute();
+      setArticleSlug(r.slug);
+      setArticleTag(r.tag);
+    };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
@@ -352,6 +400,11 @@ export default function App() {
       title: 'Video-on-Demand Tech & DSA Courses',
       description: 'Self-paced software engineering & DSA courses paired with internship projects.',
       path: '/courses',
+    },
+    articles: {
+      title: 'Career Guides, Resume Checklists & Blind 75 Roadmaps',
+      description: 'Practical guides on verified internship certificates, ATS resumes, Blind 75 DSA patterns, and mock interviews.',
+      path: '/articles',
     },
   };
   const currentSeo = seoByPage[activePage];
@@ -642,6 +695,28 @@ export default function App() {
             {SERVICE_PAGE_SLUGS.includes(activePage) && (
               <ServiceLandingPage slug={activePage} onNavigate={handleNavigate} />
             )}
+
+            {activePage === 'articles' && (() => {
+              const found = articleSlug ? getArticleBySlug(articleSlug) : undefined;
+              if (found) {
+                return (
+                  <ArticleDetailPage
+                    article={found}
+                    onBack={() => selectArticleTag(null)}
+                    onSelectTag={(t) => selectArticleTag(t)}
+                    onOpenArticle={openArticle}
+                    onNavigate={handleNavigate}
+                  />
+                );
+              }
+              return (
+                <ArticlesIndexPage
+                  activeTag={articleTag}
+                  onOpenArticle={openArticle}
+                  onSelectTag={selectArticleTag}
+                />
+              );
+            })()}
           </motion.div>
         </AnimatePresence>
       </main>

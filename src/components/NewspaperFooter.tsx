@@ -140,6 +140,11 @@ export function NewspaperFooter({
                   1:1 Resume Reviews
                 </button>
               </li>
+              <li>
+                <button type="button" onClick={() => onNavigate('articles')} className="hover:text-ink cursor-pointer">
+                  Guides & Articles
+                </button>
+              </li>
             </ul>
           </div>
 

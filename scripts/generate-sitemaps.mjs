@@ -73,6 +73,7 @@ function run() {
     { loc: '/resume-review', changefreq: 'weekly', priority: '0.95' },
     { loc: '/project-guidance', changefreq: 'weekly', priority: '0.9' },
     { loc: '/courses', changefreq: 'weekly', priority: '0.9' },
+    { loc: '/articles', changefreq: 'daily', priority: '0.9' },
     { loc: '/guidance', changefreq: 'weekly', priority: '0.9' },
     { loc: '/practice', changefreq: 'weekly', priority: '0.95' },
     { loc: '/projects', changefreq: 'weekly', priority: '0.9' },

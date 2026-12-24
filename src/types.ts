@@ -15,7 +15,8 @@ export type AppPage =
   | 'mock-interviews'
   | 'resume-review'
   | 'project-guidance'
-  | 'courses';
+  | 'courses'
+  | 'articles';
 
 export type AcademicYear = '1st Year' | '2nd Year' | '3rd Year' | '4th Year';
 
