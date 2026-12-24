@@ -9,7 +9,13 @@ export type AppPage =
   | 'pricing'
   | 'contact'
   | 'terms'
-  | 'refunds';
+  | 'refunds'
+  | 'internship-certificates'
+  | 'internship-guidance'
+  | 'mock-interviews'
+  | 'resume-review'
+  | 'project-guidance'
+  | 'courses';
 
 export type AcademicYear = '1st Year' | '2nd Year' | '3rd Year' | '4th Year';
 

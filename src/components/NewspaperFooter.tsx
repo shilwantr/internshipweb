@@ -144,21 +144,36 @@ export function NewspaperFooter({
           </div>
 
           <div>
-            <h3 className="font-comic text-lg tracking-wider text-ink mb-3">OPPORTUNITIES</h3>
+            <h3 className="font-comic text-lg tracking-wider text-ink mb-3">PROGRAMS</h3>
             <ul className="space-y-2 text-sm font-sans text-ink-muted">
               <li>
-                <button type="button" onClick={() => onNavigate('projects')} className="hover:text-ink cursor-pointer">
-                  Real Project Blueprints
+                <button type="button" onClick={() => onNavigate('internship-certificates')} className="hover:text-ink cursor-pointer">
+                  Internship Certificates
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => onNavigate('internships')} className="hover:text-ink cursor-pointer">
-                  Curated UG Internships
+                <button type="button" onClick={() => onNavigate('internship-guidance')} className="hover:text-ink cursor-pointer">
+                  1-on-1 Guidance
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => onNavigate('internships')} className="hover:text-ink cursor-pointer">
-                  Interview Prep Checklists
+                <button type="button" onClick={() => onNavigate('mock-interviews')} className="hover:text-ink cursor-pointer">
+                  Mock Interviews
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate('resume-review')} className="hover:text-ink cursor-pointer">
+                  Resume Review
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate('project-guidance')} className="hover:text-ink cursor-pointer">
+                  Project Guidance
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate('courses')} className="hover:text-ink cursor-pointer">
+                  VOD Courses
                 </button>
               </li>
             </ul>

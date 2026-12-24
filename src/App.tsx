@@ -35,8 +35,37 @@ import { MentorsPage } from './pages/MentorsPage';
 import { ComicStudioPage } from './pages/ComicStudioPage';
 import { ContactPage, PricingPage, RefundsPage, TermsPage } from './pages/PolicyPages';
 import { PracticePage } from './pages/PracticePage';
+import { ServiceLandingPage } from './pages/ServiceLandingPage';
+import { SERVICE_PAGE_SLUGS } from './data/seo/servicePages';
 import { SeoHead, buildOrganizationSchema } from './components/seo/SeoHead';
 import { SITE_CONFIG } from './config/site';
+
+const PATH_TO_APP_PAGE: Record<string, AppPage> = {
+  '/': 'home',
+  '/guidance': 'guidance',
+  '/practice': 'practice',
+  '/practice/blind75': 'practice',
+  '/projects': 'projects',
+  '/internships': 'internships',
+  '/mentors': 'mentors',
+  '/studio': 'studio',
+  '/pricing': 'pricing',
+  '/contact': 'contact',
+  '/terms': 'terms',
+  '/refunds': 'refunds',
+  '/internship-certificates': 'internship-certificates',
+  '/internship-guidance': 'internship-guidance',
+  '/mock-interviews': 'mock-interviews',
+  '/resume-review': 'resume-review',
+  '/project-guidance': 'project-guidance',
+  '/courses': 'courses',
+};
+
+function getInitialPageFromUrl(): AppPage {
+  if (typeof window === 'undefined') return 'home';
+  const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  return PATH_TO_APP_PAGE[cleanPath] || 'home';
+}
 import type { ComicStripConfig, SavedComicStrip } from './utils/comicStudioLogic';
 import { recordDiscoveredSecret, type ArchetypeId } from './utils/broadsheetLogic';
 import { soundEngine } from './utils/soundEngine';
@@ -90,7 +119,7 @@ function loadPersistedState(): PersistedState {
 }
 
 export default function App() {
-  const [activePage, setActivePage] = useState<AppPage>('home');
+  const [activePage, setActivePage] = useState<AppPage>(() => getInitialPageFromUrl());
   const [state, setState] = useState<PersistedState>(() => loadPersistedState());
   const [selectedBlueprint, setSelectedBlueprint] = useState<ProjectBlueprint | null>(null);
   const [joinModalOpen, setJoinModalOpen] = useState(false);
@@ -149,8 +178,20 @@ export default function App() {
     }
 
     setActivePage(page);
+    if (typeof window !== 'undefined') {
+      const nextPath = page === 'home' ? '/' : `/${page}`;
+      if (window.location.pathname !== nextPath) {
+        window.history.pushState({}, '', nextPath);
+      }
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  useEffect(() => {
+    const onPopState = () => setActivePage(getInitialPageFromUrl());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const toggleIdInList = (
     key: 'bookmarkedProjects' | 'joinedSquads' | 'savedInternships' | 'appliedInternships' | 'completedRoadmapTasks',
@@ -281,6 +322,36 @@ export default function App() {
       title: 'Refunds & Cancellations',
       description: 'Transparent cancellation windows and refund timelines for INR payments made via Cashfree.',
       path: '/refunds',
+    },
+    'internship-certificates': {
+      title: 'Verified Tech Internship & Project Certificates',
+      description: 'Earn verifiable tech internship certificates and performance-based LORs.',
+      path: '/internship-certificates',
+    },
+    'internship-guidance': {
+      title: '1-on-1 Tech Internship Guidance',
+      description: 'Personal 1-on-1 internship mentorship by Google, Visa & Jio engineers.',
+      path: '/internship-guidance',
+    },
+    'mock-interviews': {
+      title: '1-on-1 Technical & HR Mock Interviews',
+      description: 'Practice realistic DSA, project deep-dive, and HR mock interviews.',
+      path: '/mock-interviews',
+    },
+    'resume-review': {
+      title: 'ATS Resume Review & Screening',
+      description: 'Get line-by-line resume feedback from Google, Visa & Jio engineers.',
+      path: '/resume-review',
+    },
+    'project-guidance': {
+      title: 'Guided Real-World Software Projects',
+      description: 'Build production-ready projects with architecture reviews.',
+      path: '/project-guidance',
+    },
+    courses: {
+      title: 'Video-on-Demand Tech & DSA Courses',
+      description: 'Self-paced software engineering & DSA courses paired with internship projects.',
+      path: '/courses',
     },
   };
   const currentSeo = seoByPage[activePage];
@@ -567,6 +638,10 @@ export default function App() {
             {activePage === 'contact' && <ContactPage onNavigate={handleNavigate} />}
             {activePage === 'terms' && <TermsPage onNavigate={handleNavigate} />}
             {activePage === 'refunds' && <RefundsPage onNavigate={handleNavigate} />}
+
+            {SERVICE_PAGE_SLUGS.includes(activePage) && (
+              <ServiceLandingPage slug={activePage} onNavigate={handleNavigate} />
+            )}
           </motion.div>
         </AnimatePresence>
       </main>

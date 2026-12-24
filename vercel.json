@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/((?!assets/|api/|favicon|apple-touch-icon|android-chrome|og-default|robots\\.txt|sitemap|site\\.webmanifest).*)", "destination": "/index.html" }
+  ]
+}

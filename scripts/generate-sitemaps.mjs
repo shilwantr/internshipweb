@@ -64,10 +64,16 @@ function run() {
     throw new Error('dist/ does not exist. Run vite build first.');
   }
 
-  // 1. Core & Policy / High-Intent Service Pages
+  // 1. Core, Service Landing & Policy Pages
   const corePages = [
     { loc: '/', changefreq: 'daily', priority: '1.0' },
-    { loc: '/guidance', changefreq: 'weekly', priority: '0.95' },
+    { loc: '/internship-certificates', changefreq: 'weekly', priority: '0.95' },
+    { loc: '/internship-guidance', changefreq: 'weekly', priority: '0.95' },
+    { loc: '/mock-interviews', changefreq: 'weekly', priority: '0.95' },
+    { loc: '/resume-review', changefreq: 'weekly', priority: '0.95' },
+    { loc: '/project-guidance', changefreq: 'weekly', priority: '0.9' },
+    { loc: '/courses', changefreq: 'weekly', priority: '0.9' },
+    { loc: '/guidance', changefreq: 'weekly', priority: '0.9' },
     { loc: '/practice', changefreq: 'weekly', priority: '0.95' },
     { loc: '/projects', changefreq: 'weekly', priority: '0.9' },
     { loc: '/internships', changefreq: 'weekly', priority: '0.95' },
