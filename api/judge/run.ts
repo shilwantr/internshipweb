@@ -46,6 +46,12 @@ const PISTON_LANG: Record<SupportedLanguage, { language: string; version: string
   java: { language: 'java', version: '*' },
   python: { language: 'python', version: '*' },
 };
+const ONLINECOMPILER_LANG: Record<SupportedLanguage, string> = {
+  cpp: 'g++-15',
+  c: 'gcc-15',
+  java: 'openjdk-25',
+  python: 'python-3.14',
+};
 
 const ipHits = new Map<string, number[]>();
 let cachedProblems: Record<string, StoredProblem> | null = null;
@@ -101,6 +107,78 @@ async function executeSingleCase(
   timeLimitSec = 2
 ): Promise<RawExecResult> {
   const provider = (process.env.EXECUTION_PROVIDER || 'judge0').toLowerCase();
+
+  if (provider === 'onlinecompiler') {
+    const apiKey = process.env.ONLINECOMPILER_API_KEY;
+    if (!apiKey) {
+      throw new Error(
+        'ONLINECOMPILER_API_KEY is not set in Vercel. Add EXECUTION_PROVIDER=onlinecompiler and ONLINECOMPILER_API_KEY in Vercel Project Settings → Environment Variables, then redeploy.'
+      );
+    }
+
+    const endpoint =
+      process.env.ONLINECOMPILER_API_URL || 'https://api.onlinecompiler.io/api/run-code-sync/';
+
+    const compilerOverride: Record<SupportedLanguage, string> = {
+      cpp: process.env.ONLINECOMPILER_CPP_COMPILER || ONLINECOMPILER_LANG.cpp,
+      c: process.env.ONLINECOMPILER_C_COMPILER || ONLINECOMPILER_LANG.c,
+      java: process.env.ONLINECOMPILER_JAVA_COMPILER || ONLINECOMPILER_LANG.java,
+      python: process.env.ONLINECOMPILER_PYTHON_COMPILER || ONLINECOMPILER_LANG.python,
+    };
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: apiKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        compiler: compilerOverride[language],
+        code: sourceCode,
+        input: stdin,
+      }),
+    });
+
+    const data = (await res.json()) as {
+      output?: string;
+      error?: string;
+      status?: string;
+      exit_code?: number;
+      time?: number | string;
+      memory?: number;
+      detail?: string;
+    };
+
+    if (!res.ok) {
+      throw new Error(
+        data.detail || data.error || `OnlineCompiler request failed with HTTP ${res.status}`
+      );
+    }
+
+    const errText = data.error || '';
+    const statusLower = String(data.status || '').toLowerCase();
+    const isCompileErr =
+      statusLower.includes('compile') ||
+      (data.exit_code !== 0 &&
+        /error:|SyntaxError|cannot find symbol|undefined reference/i.test(errText));
+    const isTle = statusLower.includes('time') || statusLower.includes('timeout');
+
+    let statusCode: RawExecResult['statusCode'] = 'OK';
+    if (isTle) statusCode = 'TLE';
+    else if (isCompileErr) statusCode = 'COMPILE_ERROR';
+    else if ((data.exit_code ?? 0) !== 0 || statusLower === 'error') statusCode = 'RUNTIME_ERROR';
+
+    const rawTime = typeof data.time === 'string' ? parseFloat(data.time) : Number(data.time || 0);
+
+    return {
+      stdout: data.output || '',
+      stderr: isCompileErr ? '' : errText,
+      compileOutput: isCompileErr ? errText : '',
+      statusCode,
+      timeMs: Number.isFinite(rawTime) ? Math.round(rawTime * 1000) : 0,
+      memoryKb: data.memory ? Math.round(data.memory / 1024) : 0,
+    };
+  }
 
   if (provider === 'piston') {
     const pistonUrl = process.env.PISTON_SELF_HOSTED_URL;
@@ -248,7 +326,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       provider,
       problemCount: Object.keys(loadProblems()).length,
       configured:
-        provider === 'piston'
+        provider === 'onlinecompiler'
+          ? Boolean(process.env.ONLINECOMPILER_API_KEY)
+          : provider === 'piston'
           ? Boolean(process.env.PISTON_SELF_HOSTED_URL)
           : Boolean(process.env.JUDGE0_API_KEY),
     });
