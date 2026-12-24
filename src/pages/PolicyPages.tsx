@@ -218,10 +218,10 @@ export function ContactPage({ onNavigate }: PolicyPageProps) {
             Email Support
           </div>
           <a
-            href="mailto:support@addstill.in"
+            href="mailto:royshilwant@gmail.com"
             className="font-sans text-base font-semibold text-ink hover:text-comic-blue"
           >
-            support@addstill.in
+            royshilwant@gmail.com
           </a>
           <p className="text-xs text-ink-muted">For billing, refunds, and account queries.</p>
         </div>
@@ -263,8 +263,8 @@ export function ContactPage({ onNavigate }: PolicyPageProps) {
         {sent ? (
           <div className="p-4 bg-[#eef9ec] border border-[#28aa0d] text-sm text-[#1c7a09] font-medium">
             Thank you! Your message has been noted. For urgent payment support, please email{' '}
-            <a href="mailto:support@addstill.in" className="underline font-semibold">
-              support@addstill.in
+            <a href="mailto:royshilwant@gmail.com" className="underline font-semibold">
+              royshilwant@gmail.com
             </a>
             .
           </div>
@@ -370,8 +370,8 @@ export function TermsPage({ onNavigate }: PolicyPageProps) {
         <h2 className="font-editorial text-xl font-bold text-ink">5. Contact & Grievance</h2>
         <p>
           For any questions regarding these Terms & Conditions, please contact us at{' '}
-          <a href="mailto:support@addstill.in" className="text-comic-blue underline">
-            support@addstill.in
+          <a href="mailto:royshilwant@gmail.com" className="text-comic-blue underline">
+            royshilwant@gmail.com
           </a>{' '}
           or visit our{' '}
           <button
@@ -436,8 +436,8 @@ export function RefundsPage({ onNavigate }: PolicyPageProps) {
         <h2 className="font-editorial text-xl font-bold text-ink">3. How to Request a Refund</h2>
         <p>
           Email{' '}
-          <a href="mailto:support@addstill.in" className="text-comic-blue underline">
-            support@addstill.in
+          <a href="mailto:royshilwant@gmail.com" className="text-comic-blue underline">
+            royshilwant@gmail.com
           </a>{' '}
           with your <strong>registered name, mobile number, User ID, and Cashfree Order /
           Payment ID</strong>.
