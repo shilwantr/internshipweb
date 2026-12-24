@@ -35,6 +35,8 @@ import { MentorsPage } from './pages/MentorsPage';
 import { ComicStudioPage } from './pages/ComicStudioPage';
 import { ContactPage, PricingPage, RefundsPage, TermsPage } from './pages/PolicyPages';
 import { PracticePage } from './pages/PracticePage';
+import { SeoHead, buildOrganizationSchema } from './components/seo/SeoHead';
+import { SITE_CONFIG } from './config/site';
 import type { ComicStripConfig, SavedComicStrip } from './utils/comicStudioLogic';
 import { recordDiscoveredSecret, type ArchetypeId } from './utils/broadsheetLogic';
 import { soundEngine } from './utils/soundEngine';
@@ -224,8 +226,73 @@ export default function App() {
     setIncomingStudioPreset(null);
   }, []);
 
+  const seoByPage: Record<AppPage, { title: string; description: string; path: string }> = {
+    home: {
+      title: `Tech Internships, Certificates & 1-on-1 Mentorship | ${SITE_CONFIG.shortName}`,
+      description: SITE_CONFIG.defaultDescription,
+      path: '/',
+    },
+    guidance: {
+      title: '1st–4th Year UG Career Roadmaps',
+      description: 'Structured semester-by-semester guidance roadmaps for undergraduate engineering students.',
+      path: '/guidance',
+    },
+    practice: {
+      title: 'Blind 75 DSA Practice Lab (C++, C, Java, Python)',
+      description: 'Solve all 75 Blind 75 problems across 18 patterns with Darkula & Whitecula Comicsy Monaco Editor and live test-case judging.',
+      path: '/practice',
+    },
+    projects: {
+      title: 'Real-World Project Blueprints',
+      description: 'Recruiter-ready project blueprints and weekend build squads for UG students.',
+      path: '/projects',
+    },
+    internships: {
+      title: 'Curated UG Internships',
+      description: 'Curated software, AI/ML, design, and systems internships with prep checklists.',
+      path: '/internships',
+    },
+    mentors: {
+      title: '1-on-1 Mentors & Resume Reviews',
+      description: 'Book resume reviews, roadmap sessions, and mock interviews with senior engineers.',
+      path: '/mentors',
+    },
+    studio: {
+      title: 'Comic Thought Lab',
+      description: 'Create and export Sunday broadsheet comic strips about campus life.',
+      path: '/studio',
+    },
+    pricing: {
+      title: 'Programs & Pricing (INR)',
+      description: 'Transparent INR pricing for Cohort Seat Reservations, 1:1 Resume Reviews, and Placement Readiness Passes.',
+      path: '/pricing',
+    },
+    contact: {
+      title: 'Contact Us',
+      description: 'Reach The UG Backpage (addstill.in) support team for billing, refunds, and program inquiries.',
+      path: '/contact',
+    },
+    terms: {
+      title: 'Terms & Conditions',
+      description: 'Terms and conditions for using The UG Backpage (addstill.in).',
+      path: '/terms',
+    },
+    refunds: {
+      title: 'Refunds & Cancellations',
+      description: 'Transparent cancellation windows and refund timelines for INR payments made via Cashfree.',
+      path: '/refunds',
+    },
+  };
+  const currentSeo = seoByPage[activePage];
+
   return (
     <div id="top" className="min-h-screen flex flex-col bg-paper text-ink">
+      <SeoHead
+        title={currentSeo.title}
+        description={currentSeo.description}
+        path={currentSeo.path}
+        schemas={activePage === 'home' ? [buildOrganizationSchema()] : []}
+      />
       <NewspaperHeader
         activePage={activePage}
         onNavigate={handleNavigate}
