@@ -66,6 +66,36 @@ function extractEntries(filePath, pattern) {
 function run() {
   const staticRoutes = [
     {
+      path: '/guidance',
+      title: '1st–4th Year UG Career Roadmaps',
+      description: 'Structured semester-by-semester guidance roadmaps for undergraduate engineering students.',
+    },
+    {
+      path: '/practice',
+      title: 'Blind 75 DSA Practice Lab (C++, C, Java, Python)',
+      description: 'Solve all 75 Blind 75 problems across 18 patterns with Darkula & Whitecula Comicsy Monaco Editor and live test-case judging.',
+    },
+    {
+      path: '/projects',
+      title: 'Real-World Project Blueprints',
+      description: 'Recruiter-ready project blueprints and weekend build squads for UG students.',
+    },
+    {
+      path: '/internships',
+      title: 'Curated UG Internships',
+      description: 'Curated software, AI/ML, design, and systems internships with prep checklists.',
+    },
+    {
+      path: '/mentors',
+      title: '1-on-1 Mentors & Resume Reviews',
+      description: 'Book resume reviews, roadmap sessions, and mock interviews with senior engineers.',
+    },
+    {
+      path: '/studio',
+      title: 'Comic Thought Lab',
+      description: 'Create and export Sunday broadsheet comic strips about campus life.',
+    },
+    {
       path: '/internship-certificates',
       title: 'Verified Tech Internship & Project Certificates',
       description:
@@ -157,9 +187,10 @@ function run() {
   const catalogFile = path.resolve('src/data/blind75/catalog.ts');
   const problemMatches = extractEntries(
     catalogFile,
-    /slug:\s*["']([a-z0-9-]+)["'],\s*title:\s*["']([^"']+)["'],\s*category:\s*["']([^"']+)["'],\s*patternTag:\s*["']([^"']+)["'],\s*difficulty:\s*["']([^"']+)["']/g
+    /slug:\s*['"]([a-z0-9-]+)['"],\s*title:\s*['"]([^'"]+)['"],\s*category:\s*['"]([^'"]+)['"],\s*patternTag:\s*(?:'([^']+)'|"([^"]+)"),\s*difficulty:\s*['"]([^'"]+)['"]/g
   );
-  for (const [, slug, title, category, patternTag, difficulty] of problemMatches) {
+  for (const [, slug, title, category, patSingle, patDouble, difficulty] of problemMatches) {
+    const patternTag = patSingle || patDouble || '';
     writeRouteHtml(`/practice/blind75/${slug}`, {
       title: `${title} (${category}) — Blind 75 Practice IDE`,
       description: `Solve ${title} (${difficulty}, ${patternTag}) in C++, C, Java, or Python with automated test cases and instant Red-to-Green progress tracking.`,
