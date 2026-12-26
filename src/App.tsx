@@ -411,7 +411,7 @@ export default function App() {
   const currentSeo = seoByPage[activePage];
 
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-paper text-ink">
+    <div id="top" className="min-h-screen flex flex-col bg-paper text-ink pb-16 md:pb-0">
       <SeoHead
         title={currentSeo.title}
         description={currentSeo.description}
