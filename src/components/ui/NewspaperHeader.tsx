@@ -4,11 +4,41 @@ import {
   Code2,
   Compass,
   FolderGit2,
-  Sparkles,
   User,
   UserCheck,
   Users,
 } from 'lucide-react';
+
+function LabBeakerIcon({
+  className = 'w-[18px] h-[18px]',
+  strokeWidth = 2,
+}: {
+  className?: string;
+  strokeWidth?: number;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      {/* Flask neck & rim */}
+      <path d="M9 3h6" />
+      <path d="M10 3v6.5L5.2 18.2A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.8L14 9.5V3" />
+      {/* Liquid surface inside beaker */}
+      <path d="M7.5 15.5h9" />
+      {/* Rising lab bubbles */}
+      <circle cx="10.5" cy="18" r="0.8" fill="currentColor" stroke="none" />
+      <circle cx="13.5" cy="17.2" r="0.7" fill="currentColor" stroke="none" />
+      <circle cx="12.2" cy="12.8" r="0.75" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
 import type { AppPage, CohortProfile } from '../../types';
 import { ComicButton } from './ComicButton';
 import { CashfreeSeatButton } from './CashfreeSeatButton';
@@ -37,7 +67,7 @@ const NAV_ITEMS: {
   { id: 'projects', label: 'Projects', mobileLabel: 'Projects', icon: FolderGit2 },
   { id: 'internships', label: 'Internships', mobileLabel: 'Jobs', icon: Briefcase },
   { id: 'mentors', label: 'Mentors', mobileLabel: 'Mentors', icon: Users },
-  { id: 'studio', label: 'Comic Lab', mobileLabel: 'Comic', icon: Sparkles },
+  { id: 'studio', label: 'Comic Lab', mobileLabel: 'Comic Lab', icon: LabBeakerIcon },
 ];
 
 export function NewspaperHeader({
